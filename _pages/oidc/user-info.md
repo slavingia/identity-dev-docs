@@ -18,6 +18,8 @@ sidenav:
     href: "oidc/certificates/"
   - text: Logout
     href: "oidc/logout/"
+  - text: Gateways
+    href: "oidc/gateways/"
 
 ---
 {% capture front_matter %}
