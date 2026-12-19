@@ -15,6 +15,8 @@ sidenav:
     href: "#listing-representatives"
   - text: Recording an appointment
     href: "#recording-an-appointment"
+  - text: When a representative arrives
+    href: "#when-a-representative-arrives"
   - text: Checking at each use
     href: "#checking-at-each-use"
   - text: Ending an appointment
@@ -41,7 +43,8 @@ Under this proposal the signing happens once, at Login.gov, and everything else 
 3. The person enters the code in the Login.gov app. The app shows the request in your template’s words, with the representative’s verified name and what you list them as. The person can take things out, approve or decline.
 4. Login.gov gives you a signed statement of what the two of them signed. It names both by the `sub` you already hold for each of them.
 5. You record it in your own system, or refuse. Until you record it nobody can act.
-6. Each time the representative signs in to work on the person’s file, you ask Login.gov whether the appointment still stands.
+6. The representative’s clients are a list in the Login.gov app. They choose one there and arrive at your ordinary application, on that person’s account, with a statement from Login.gov that says who is acting for whom.
+7. Before you open anything for them, you ask Login.gov whether the appointment still stands.
 
 Both people have to be verified, and each must have signed in to your agency at least once, so that you hold a `sub` for them.
 
@@ -169,9 +172,33 @@ Or refuse it with one of these reasons. Both people are told the sentence Login.
 POST /v1/appointments/{id}/refuse
 ```
 
+## When a representative arrives
+
+A representative does not start at your site, and you do not need a list of their clients. The list is in the Login.gov app, because that is where the appointments are. They choose a person there and arrive at your ordinary application, on that person’s account.
+
+They arrive with a statement signed by Login.gov. It is the JWT shown under [Checking at each use](#checking-at-each-use): the person is `sub`, the one who signed in is `act`, and `authorization_details` says what they may do.
+
+{% capture sub_warning %}
+In this statement `sub` is the person, not whoever signed in. An application that reads `sub` and ignores `act` will treat the representative as the person. So this is never the token of an ordinary sign-in. It has its own type, `login-acting+jwt`, and you would receive one only after telling Login.gov that your application shows who is acting.
+{% endcapture %}
+
+{% include alert.html content=sub_warning alert_class="usa-alert--warning" %}
+
+Your application then has five things to do.
+
+1. **Check the statement.** Its signature, that `aud` is you, that it has not expired, and that you have not seen its `jti` before. It lasts two minutes.
+2. **Show who is acting, on every screen.** One banner at the top, with both names from your own records: “Dana Cruz is acting for Jordan Rivera.” Login.gov sends you identifiers and never a name.
+3. **Open only what the form covers.** The acts, the matters and the years are in `authorization_details`. What your form never allows should not be offered at all.
+4. **Write both in your own log.** Who acted, and for whom.
+5. **Ask again before each thing you open,** as described next.
+
+This is the application the person already uses, with a banner. You do not need a second one for representatives.
+
+In the sketch the statement arrives in the address of the page. In practice it would be the sign-in itself, with these claims in the token you asked Login.gov for.
+
 ## Checking at each use
 
-When a representative signs in to work on a person’s file, ask Login.gov whether the appointment stands at that moment. Send the `sub` of whoever signed in.
+Before you open something for a representative, ask Login.gov whether the appointment stands at that moment. Send the `sub` of whoever is acting.
 
 ```
 POST /v1/appointments/{id}/acting
