@@ -27,6 +27,8 @@ sidenav:
     href: "oidc/certificates/"
   - text: Logout
     href: "oidc/logout/"
+  - text: Gateways
+    href: "oidc/gateways/"
 
 ---
 {% capture implicit_flow_warning %}

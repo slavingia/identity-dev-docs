@@ -20,6 +20,8 @@ sidenav:
           href: "#logout-request"
         - text: Logout response
           href: "#logout-response"
+  - text: Gateways
+    href: "oidc/gateways/"
 
 ---
 
